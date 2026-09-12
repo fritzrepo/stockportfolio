@@ -1,4 +1,18 @@
 # Comdirect API
+
+## Implementierte Requests
+- Anmelden bzw. Ssssion Token verwalten
+- Session schließen
+- Alle Konten laden
+- Einzelnes Konto laden
+- Letzte Umsätze laden
+- Alle Depots laden (nötig für die DepotId, die für die anderen Depotabfragen benötigt wird.)
+- Depot-Positionen laden
+- Einzelne Position laden
+- Depot Transaktionen laden
+- Instruments (Info über Wertpapier laden)
+- Orders
+
 ## Anmeldevorgang
 2.1 Access token holen:<br>
 Credentials nicht als json, sondern als form-url-encoded senden.
@@ -39,8 +53,27 @@ Access-Token ist 10 Minuten gültig und kann vor Ablauf mit dem refresh-token er
 
 Fehlermeldungen sind im Header-Feld „x-http-response-info“ untergebracht.
 
+## Orders
+#### Order anlegen
+ - DepotId holen => Abruf Depots
+ - Handelsplatz bzw. dessen Id (venueId) holen => Abruf 7.1.1 Order Dimensions => Es macht Sinn order typ (Limit) und side (buy or sell) als Filter zu setzen, weil nur Handelsplätze welche die Optionen unterstützen, sollen geliefert (gelistet) werden. Wir benötigen die VenueId für späteren Request.
+ - Order validation anlegen => Abruf 7.1.5 => gibt eine Challenge Id zurück. Sie liegt im Header
+ - Kostenausweis abfragen => 7.1.6 => bin nicht sicher, ob dieser Request nötig ist
+ - Order aufgeben => 7.1.7 Challenge Id eintragen
+ - Order überprüfen => Abruf Orders => 7.1.2
 
-| transactionType | Übersetzung |
+#### Order ändern
+ - Validierung Orderänderung durchführen 7.1.9
+ - Order ändern => 7.1.11
+ - Änderung kontrollieren => Abruf Orders => 7.1.2
+
+#### Order löschen
+ - Validierung Orderlöschen durchführen 7.1.9 (Das Objekt im Body ist im Gegensatz zu "Validierung Orderänderung" leer) Json syntaktisch richtig ist ein leeres Json zu übergeben => {}, nicht ein leerer Body.
+ - Löschung mit 7.1.12 durchführen
+ - Änderung kontrollieren => Abruf Orders => 7.1.2
+
+#### transactionType
+| deutsch | english |
 |---|---|
 | Sparplan | Saving Plan |
 | Wertpapier | Securities |
@@ -61,15 +94,3 @@ Fehlermeldungen sind im Header-Feld „x-http-response-info“ untergebracht.
 | Dauerauftrag | Standing Order |
 
 
-## Implementierte Requests
-- Anmelden bzw. Ssssion Token verwalten
-- Session schließen
-- Alle Konten laden
-- Einzelnes Konto laden
-- Letzte Umsätze laden
-- Alle Depots laden (nötig für die DepotId, die für die anderen Depotabfragen benötigt wird.)
-- Depot-Positionen laden
-- Einzelne Position laden
-- Depot Transaktionen laden
-- Instruments (Info über Wertpapier laden)
-- Orders

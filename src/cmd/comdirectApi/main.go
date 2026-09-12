@@ -156,7 +156,7 @@ func main() {
 
 	if instrument {
 
-		// Fetch instrument details for TRAT0N
+		// Fetch instrument details for TRAT0N. Bei Traton ist die wkn tatsächlich TRAT0N, die ISIN ist DE000TRAT0N7.
 		fmt.Printf("Press Enter to fetching details for instrument with WKN: %s...\n", "TRAT0N")
 		fmt.Scanln()
 		instrumentDetails, err := comm.GetInstrumentDetails("TRAT0N")
@@ -170,6 +170,41 @@ func main() {
 	}
 
 	if orders {
+		var wertPapierWKN = "TRAT0N" // Traton AG, WKN: TRAT0N, ISIN: DE000TRAT0N7
+
+		// Get order dimensions for instrument
+		fmt.Printf("Press Enter to fetching order dimensions for instrument with WKN: %s...\n", wertPapierWKN)
+		fmt.Scanln()
+		searchParams := "wkn=" + wertPapierWKN + "&side=buy&orderType=limit"
+		orderDimensions, err := comm.GetOrderDimensions(searchParams)
+		if err != nil {
+			log.Println("Error fetching order dimensions:", err)
+			return
+		}
+		for _, dimension := range orderDimensions {
+			fmt.Printf("Dimension ID: %s, Name: %s\n", dimension.VenueId, dimension.Name)
+		}
+
+		// Order validation anlegen
+		var orderBody = comdirect.OrderBody{
+			DepotId:      "1234567890", // Replace with your actual depot ID
+			Side:         "BUY",
+			InstrumentId: wertPapierWKN, //wkn
+			OrderType:    "LIMIT",
+			Quantity:     comdirect.ValueUnit{Value: "1", Unit: "STK"},
+			// Wir nehmen einfach den ersten Handelsplatz, der zurückgegeben wird, um die Orderaufgabe zu demonstrieren.
+			VenueId:      orderDimensions[0].VenueId,
+			Limit:        comdirect.ValueUnit{Value: "1.00", Unit: "EUR"},
+			ValidityType: "GFD", // Good for Day. Validity is use for GTD (Good till Date)), so we can leave it empty.
+			//Validity:     "2024-12-31",
+		}
+
+		ChallengeId, err := comm.OrderValidation(orderBody)
+		if err != nil {
+			log.Println("Error validating order:", err)
+			return
+		}
+		fmt.Printf("Order validation successful. Challenge ID: %s\n", ChallengeId)
 
 	}
 

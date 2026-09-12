@@ -84,6 +84,7 @@ type DepotAggregated struct {
 	ProfitLossPrevDayRel  string    `json:"profitLossPrevDayRel"`
 }
 
+// Handelsplatz, z.B. XETRA, LS Exchange, Tradegate, Lang & Schwarz, etc.
 type Venue struct {
 	VenueId string `json:"venueId"`
 	Name    string `json:"name"`

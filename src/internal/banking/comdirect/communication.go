@@ -24,6 +24,7 @@ type Config struct {
 	DepotPositionsURL      string `json:"depotPositionsUrl"`
 	DepotTransactionsURL   string `json:"depotTransactionsUrl"`
 	InstrumentsURL         string `json:"instrumentsUrl"`
+	OrderURL               string `json:"orderUrl"`
 }
 
 type Communication struct {
@@ -288,6 +289,53 @@ func (c *Communication) GetInstrumentDetails(wkn string) ([]Instrument, error) {
 	}
 
 	return instrumentResponse.Values, nil
+}
+
+// Retrieves the order dimensions for a specific instrument based on its WKN
+// Abruf des Handelsplatzes für ein bestimmtes Wertpapier, weil dieser für die Orderaufgabe benötigt wird.
+func (c *Communication) GetOrderDimensions(searchParams string) ([]OrderVenueDetail, error) {
+	var venuesResponse VenuesResponse
+
+	reqHdr := getReadHeaders(c)
+
+	ctx, cancel := context.WithTimeout(c.sessionCtx, 5*time.Second)
+	defer cancel()
+
+	ctx = WithHeaders(ctx, reqHdr)
+	fullURL := c.config.URL + c.config.OrderURL + "/dimensions?" + searchParams
+
+	response, err := c.client.GetJSON(ctx, fullURL, &venuesResponse)
+	if err != nil {
+		return nil, err
+	}
+
+	if response.StatusCode != 200 {
+		return nil, fmt.Errorf("failed to get venues for search params %s, status code: %d", searchParams, response.StatusCode)
+	}
+
+	return venuesResponse.Values[0].Venues, nil
+}
+
+func (c *Communication) OrderValidation(order OrderBody) (string, error) {
+	var orderValidationResponse OrderValidationResponse
+	reqHdr := getReadHeaders(c)
+
+	ctx, cancel := context.WithTimeout(c.sessionCtx, 5*time.Second)
+	defer cancel()
+
+	ctx = WithHeaders(ctx, reqHdr)
+	fullURL := c.config.URL + c.config.OrderURL + "/validation"
+
+	response, err := c.client.PostJSON(ctx, fullURL, order, &orderValidationResponse)
+	if err != nil {
+		return "", err
+	}
+
+	if response.StatusCode != 200 {
+		return "", fmt.Errorf("failed to validate order , status code: %d", response.StatusCode)
+	}
+
+	return orderValidationResponse.Values[0].OrderId, nil
 }
 
 // RefreshTokenPeriodically starts a timer that periodically refreshes the access token

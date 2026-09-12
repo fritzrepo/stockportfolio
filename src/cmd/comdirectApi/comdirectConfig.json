@@ -8,5 +8,6 @@
     "depotsUrl": "/brokerage/clients/user/v3/depots",
     "depotPositionsUrl": "/brokerage/v3/depots/{{depotUUID}}/positions",
     "depotTransactionsUrl": "/brokerage/v3/depots/{{depotUUID}}/transactions",
-    "instrumentsUrl": "/brokerage/v1/instruments"
+    "instrumentsUrl": "/brokerage/v1/instruments",
+    "orderUrl": "/brokerage/v1/orders"
 }

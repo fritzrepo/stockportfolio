@@ -170,6 +170,22 @@ func main() {
 	}
 
 	if orders {
+
+		//Load depots
+		fmt.Println("Press Enter to fetching depots...")
+		fmt.Scanln()
+		depots, err := comm.GetDepots()
+		if err != nil {
+			log.Println("Error fetching depots:", err)
+			return
+		}
+
+		for _, depot := range depots {
+			fmt.Printf("Depot ID: %s, Depot type: %s\n", depot.DepotId, depot.DepotType)
+		}
+
+		var depotIdThisWorkload = depots[0].DepotId
+
 		var wertPapierWKN = "TRAT0N" // Traton AG, WKN: TRAT0N, ISIN: DE000TRAT0N7
 
 		// Get order dimensions for instrument
@@ -186,12 +202,14 @@ func main() {
 		}
 
 		// Order validation anlegen
+		fmt.Printf("Press Enter to validate order for depot ID: %s, instrument WKN: %s...\n", depotIdThisWorkload, wertPapierWKN)
+		fmt.Scanln()
 		var orderBody = comdirect.OrderBody{
-			DepotId:      "1234567890", // Replace with your actual depot ID
+			DepotId:      depotIdThisWorkload,
 			Side:         "BUY",
 			InstrumentId: wertPapierWKN, //wkn
 			OrderType:    "LIMIT",
-			Quantity:     comdirect.ValueUnit{Value: "1", Unit: "STK"},
+			Quantity:     comdirect.ValueUnit{Value: "1", Unit: "XXX"},
 			// Wir nehmen einfach den ersten Handelsplatz, der zurückgegeben wird, um die Orderaufgabe zu demonstrieren.
 			VenueId:      orderDimensions[0].VenueId,
 			Limit:        comdirect.ValueUnit{Value: "1.00", Unit: "EUR"},

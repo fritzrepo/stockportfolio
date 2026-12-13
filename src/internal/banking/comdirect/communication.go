@@ -317,6 +317,8 @@ func (c *Communication) GetOrderDimensions(searchParams string) ([]OrderVenueDet
 }
 
 func (c *Communication) OrderValidation(order OrderBody) (string, error) {
+	// Der Rückagbewert wird zur Zeit nicht benötigt.
+	// Wir brauchen nur die Challenge-ID, die im Header x-once-authentication-info zurückgegeben wird.
 	var orderValidationResponse OrderValidationResponse
 	reqHdr := getReadHeaders(c)
 
@@ -331,11 +333,27 @@ func (c *Communication) OrderValidation(order OrderBody) (string, error) {
 		return "", err
 	}
 
-	if response.StatusCode != 200 {
+	if response.StatusCode != 201 {
 		return "", fmt.Errorf("failed to validate order , status code: %d", response.StatusCode)
 	}
 
-	return orderValidationResponse.Values[0].OrderId, nil
+	//x-once-authentication-info Header auswerten
+	authInfoHeader := response.Header.Get("x-once-authentication-info")
+	if authInfoHeader == "" {
+		return "", fmt.Errorf("missing x-once-authentication-info header in response")
+	}
+	// Lese der Header aus, um die Challenge-ID zu erhalten, die für die Orderaufgabe benötigt wird.
+	var onceAuthInfo OnceAuthenticationInfoHeader
+	err = json.Unmarshal([]byte(authInfoHeader), &onceAuthInfo)
+	if err != nil {
+		return "", fmt.Errorf("failed to unmarshal x-once-authentication-info header: %v", err)
+	}
+
+	if onceAuthInfo.Id == "" {
+		return "", fmt.Errorf("invalid once authentication info received, missing challenge ID")
+	}
+
+	return onceAuthInfo.Id, nil
 }
 
 // RefreshTokenPeriodically starts a timer that periodically refreshes the access token

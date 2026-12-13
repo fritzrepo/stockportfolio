@@ -35,6 +35,13 @@ type VenuesResponse struct {
 }
 
 type OrderValidationResponse struct {
-	Paging Paging       `json:"paging"`
-	Values [] `json:"values"`
+	DepotId       string    `json:"depotId"`
+	OrderType     string    `json:"orderType"`
+	Side          string    `json:"side"`
+	InstrumentId  string    `json:"instrumentId"`
+	VenueId       string    `json:"venueId"`
+	Quantity      ValueUnit `json:"quantity"`
+	Limit         ValueUnit `json:"limit"`
+	ValidityType  string    `json:"validityType"`
+	ExpectedValue ValueUnit `json:"expectedValue"`
 }

@@ -224,6 +224,16 @@ func main() {
 		}
 		fmt.Printf("Order validation successful. Challenge ID: %s\n", ChallengeId)
 
+		// Order aufgeben
+		fmt.Printf("Press Enter to place order for depot ID: %s, instrument WKN: %s...\n", depotIdThisWorkload, wertPapierWKN)
+		fmt.Scanln()
+		side, err := comm.ApproveOrder(orderBody, ChallengeId)
+		if err != nil {
+			log.Println("Error placing order:", err)
+			return
+		}
+		fmt.Printf("%s order placed successfully for depot ID: %s, instrument WKN: %s.\n", side, depotIdThisWorkload, wertPapierWKN)
+
 	}
 
 	// Exit application

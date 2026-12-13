@@ -356,6 +356,32 @@ func (c *Communication) OrderValidation(order OrderBody) (string, error) {
 	return onceAuthInfo.Id, nil
 }
 
+// Approves an order using the provided order details and challenge ID
+func (c *Communication) ApproveOrder(order OrderBody, challengeId string) (string, error) {
+
+	var orderValidationResponse OrderValidationResponse
+	reqHdr := getReadHeaders(c)
+	reqHdr.Set("x-once-authentication-info", fmt.Sprintf("{\"id\":\"%s\"}", challengeId))
+	reqHdr.Set("x-once-authentication", "TAN_FREI")
+
+	ctx, cancel := context.WithTimeout(c.sessionCtx, 5*time.Second)
+	defer cancel()
+
+	ctx = WithHeaders(ctx, reqHdr)
+	fullURL := c.config.URL + c.config.OrderURL
+
+	response, err := c.client.PostJSON(ctx, fullURL, order, &orderValidationResponse)
+	if err != nil {
+		return "", err
+	}
+
+	if response.StatusCode != 201 {
+		return "", fmt.Errorf("failed to approve order , status code: %d", response.StatusCode)
+	}
+
+	return orderValidationResponse.Side, nil
+}
+
 // RefreshTokenPeriodically starts a timer that periodically refreshes the access token
 func (c *Communication) RefreshTokenPeriodically(interval time.Duration) error {
 	return c.startTimer(interval, func() {

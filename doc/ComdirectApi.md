@@ -58,9 +58,9 @@ Fehlermeldungen sind im Header-Feld „x-http-response-info“ untergebracht.
  - DepotId holen => Abruf Depots
  - Handelsplatz bzw. dessen Id (venueId) holen => Abruf 7.1.1 Order Dimensions => Es macht Sinn order typ (Limit) und side (buy or sell) als Filter zu setzen, weil nur Handelsplätze welche die Optionen unterstützen, sollen geliefert (gelistet) werden. Wir benötigen die VenueId für späteren Request.
  - Order validation anlegen => Abruf 7.1.5 => gibt eine Challenge Id zurück. Sie liegt im Header
- - Kostenausweis abfragen => 7.1.6 => bin nicht sicher, ob dieser Request nötig ist
+ - Kostenausweis abfragen => 7.1.6 => Dieser Request ist nicht nötig.
  - Order aufgeben => 7.1.7 Challenge Id eintragen
- - Order überprüfen => Abruf Orders => 7.1.2
+ - Order im Orderbuch überprüfen => Abruf Orders => 7.1.2
 
 #### Order ändern
  - Validierung Orderänderung durchführen 7.1.9

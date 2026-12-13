@@ -86,7 +86,7 @@ func (c *Client) Do(ctx context.Context, req *http.Request) (*http.Response, []b
 	mergeHeaders(req.Header, headersFromCtx(req.Context()))
 	mergeHeaders(req.Header, c.defaultHeader)
 
-	// Headers auf Console ausgeben (Debugging)
+	// Url und Headers auf Console ausgeben (Debugging)
 	fmt.Printf("Request: %s %s\n", req.Method, req.URL)
 	for k, vals := range req.Header {
 		for _, v := range vals {

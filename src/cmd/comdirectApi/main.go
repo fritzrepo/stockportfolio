@@ -13,6 +13,7 @@ func main() {
 	var depot = false
 	var instrument = false
 	var orders = false
+	var orderBook = false
 
 	// the first argument is always program name
 	argLength := len(os.Args[1:])
@@ -31,6 +32,9 @@ func main() {
 		}
 		if a == "orders" {
 			orders = true
+		}
+		if a == "orderBook" {
+			orderBook = true
 		}
 	}
 
@@ -184,7 +188,7 @@ func main() {
 			fmt.Printf("Depot ID: %s, Depot type: %s\n", depot.DepotId, depot.DepotType)
 		}
 
-		var depotIdThisWorkload = depots[0].DepotId
+		var depotId = depots[0].DepotId
 
 		var wertPapierWKN = "TRAT0N" // Traton AG, WKN: TRAT0N, ISIN: DE000TRAT0N7
 
@@ -202,10 +206,10 @@ func main() {
 		}
 
 		// Order validation anlegen
-		fmt.Printf("Press Enter to validate order for depot ID: %s, instrument WKN: %s...\n", depotIdThisWorkload, wertPapierWKN)
+		fmt.Printf("Press Enter to validate order for depot ID: %s, instrument WKN: %s...\n", depotId, wertPapierWKN)
 		fmt.Scanln()
 		var orderBody = comdirect.OrderBody{
-			DepotId:      depotIdThisWorkload,
+			DepotId:      depotId,
 			Side:         "BUY",
 			InstrumentId: wertPapierWKN, //wkn
 			OrderType:    "LIMIT",
@@ -225,15 +229,43 @@ func main() {
 		fmt.Printf("Order validation successful. Challenge ID: %s\n", ChallengeId)
 
 		// Order aufgeben
-		fmt.Printf("Press Enter to place order for depot ID: %s, instrument WKN: %s...\n", depotIdThisWorkload, wertPapierWKN)
+		fmt.Printf("Press Enter to place order for depot ID: %s, instrument WKN: %s...\n", depotId, wertPapierWKN)
 		fmt.Scanln()
 		side, err := comm.ApproveOrder(orderBody, ChallengeId)
 		if err != nil {
 			log.Println("Error placing order:", err)
 			return
 		}
-		fmt.Printf("%s order placed successfully for depot ID: %s, instrument WKN: %s.\n", side, depotIdThisWorkload, wertPapierWKN)
+		fmt.Printf("%s order placed successfully for depot ID: %s, instrument WKN: %s.\n", side, depotId, wertPapierWKN)
+	}
 
+	if orderBook {
+		//Load depots
+		fmt.Println("Press Enter to fetching depots...")
+		fmt.Scanln()
+		depots, err := comm.GetDepots()
+		if err != nil {
+			log.Println("Error fetching depots:", err)
+			return
+		}
+
+		for _, depot := range depots {
+			fmt.Printf("Depot ID: %s, Depot type: %s\n", depot.DepotId, depot.DepotType)
+		}
+
+		var depotId = depots[0].DepotId
+
+		// Get order book
+		fmt.Printf("Press Enter to fetching order book for depot ID: %s...\n", depotId)
+		fmt.Scanln()
+		orderBook, err := comm.GetOrderBook(depotId)
+		if err != nil {
+			log.Println("Error fetching order book:", err)
+			return
+		}
+		for _, entry := range orderBook {
+			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
+		}
 	}
 
 	// Exit application

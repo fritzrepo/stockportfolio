@@ -25,6 +25,7 @@ type Config struct {
 	DepotTransactionsURL   string `json:"depotTransactionsUrl"`
 	InstrumentsURL         string `json:"instrumentsUrl"`
 	OrderURL               string `json:"orderUrl"`
+	OrderBookURL           string `json:"orderBookUrl"`
 }
 
 type Communication struct {
@@ -380,6 +381,30 @@ func (c *Communication) ApproveOrder(order OrderBody, challengeId string) (strin
 	}
 
 	return orderValidationResponse.Side, nil
+}
+
+// Read order book
+func (c *Communication) GetOrderBook(depotId string) ([]OrderBookEntry, error) {
+	var orderBookResponse OrderBookResponse
+
+	reqHdr := getReadHeaders(c)
+
+	ctx, cancel := context.WithTimeout(c.sessionCtx, 5*time.Second)
+	defer cancel()
+
+	ctx = WithHeaders(ctx, reqHdr)
+	fullURL := c.config.URL + strings.ReplaceAll(c.config.OrderBookURL, "{{depotUUID}}", depotId)
+
+	response, err := c.client.GetJSON(ctx, fullURL, &orderBookResponse)
+	if err != nil {
+		return nil, err
+	}
+
+	if response.StatusCode != 200 {
+		return nil, fmt.Errorf("failed to get order book for depot %s, status code: %d", depotId, response.StatusCode)
+	}
+
+	return orderBookResponse.Values, nil
 }
 
 // RefreshTokenPeriodically starts a timer that periodically refreshes the access token

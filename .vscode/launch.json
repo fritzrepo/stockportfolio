@@ -63,7 +63,8 @@
                 //"balances"
                 //"depot"
                 //"instrument"
-                //"orders
+                //"orders"
+                "orderBook"
             ]
         },
         {

@@ -416,8 +416,7 @@ func (c *Communication) DeleteOrderValidation(depotId string, orderId string) (s
 
 	ctx = WithHeaders(ctx, reqHdr)
 	fullURL := c.config.URL + c.config.OrderURL + "/" + orderId + "/validation"
-
-	response, err := c.client.PostJSON(ctx, fullURL, nil, nil)
+	response, err := c.client.PostJSON(ctx, fullURL, struct{}{}, nil)
 	if err != nil {
 		return "", err
 	}

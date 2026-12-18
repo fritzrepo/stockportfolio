@@ -37,6 +37,9 @@ func main() {
 		if a == "orderBook" {
 			orderBook = true
 		}
+		if a == "deleteOrder" {
+			deleteOrder = true
+		}
 	}
 
 	comm, err := comdirect.NewCommunication("./comdirectConfig.json", "./.comdirectCredentials.json")
@@ -264,10 +267,16 @@ func main() {
 			log.Println("Error fetching order book:", err)
 			return
 		}
+		if len(orderBook) == 0 {
+			fmt.Println("No orders found in the order book.")
+			return
+		}
+
 		for _, entry := range orderBook {
 			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
 		}
 	}
+
 	if deleteOrder {
 		//Load depots
 		fmt.Println("Press Enter to fetching depots...")
@@ -292,24 +301,31 @@ func main() {
 			log.Println("Error fetching order book:", err)
 			return
 		}
-		for _, entry := range orderBook {
-			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
+		for i, entry := range orderBook {
+			fmt.Printf("%d. Order ID: %s, Instrument WKN: %s, Side: %s\n", i+1, entry.OrderId, entry.InstrumentId, entry.Side)
 		}
 
-		// select the order in the order book to delete
-
 		if len(orderBook) > 0 {
-			// Delete the first order in the order book
+			fmt.Printf("Enter the number of the order to delete (1-%d): ", len(orderBook))
+			var selection int
+			if _, err := fmt.Scanln(&selection); err != nil {
+				log.Println("Error reading order selection:", err)
+				return
+			}
+			if selection < 1 || selection > len(orderBook) {
+				log.Printf("Invalid order selection %d; enter a number between 1 and %d.\n", selection, len(orderBook))
+				return
+			}
 
-			fmt.Printf("Press Enter to delete order with ID: %s...\n", orderBook[0].OrderId)
-			fmt.Scanln()
-
-			_, err = comm.DeleteOrderValidation(depotId, orderBook[0].OrderId)
+			orderId := orderBook[selection-1].OrderId
+			ChallengeId, err := comm.DeleteOrderValidation(depotId, orderId)
 			if err != nil {
 				log.Println("Error deleting order:", err)
 				return
 			}
-			fmt.Printf("Order with ID: %s deleted successfully.\n", orderBook[0].OrderId)
+			fmt.Printf("Order with ID: %s validated successfully.\n", orderId)
+			fmt.Printf("Challenge ID: %s\n", ChallengeId)
+
 		} else {
 			fmt.Println("No orders found in the order book to delete.")
 		}

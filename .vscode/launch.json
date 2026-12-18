@@ -64,7 +64,9 @@
                 //"depot"
                 //"instrument"
                 //"orders"
-                "orderBook"
+                //"orderBook"
+                "deleteOrder"
+
             ]
         },
         {

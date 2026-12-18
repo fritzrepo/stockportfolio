@@ -14,6 +14,7 @@ func main() {
 	var instrument = false
 	var orders = false
 	var orderBook = false
+	var deleteOrder = false
 
 	// the first argument is always program name
 	argLength := len(os.Args[1:])
@@ -255,7 +256,7 @@ func main() {
 
 		var depotId = depots[0].DepotId
 
-		// Get order book
+		// Get order book entries
 		fmt.Printf("Press Enter to fetching order book for depot ID: %s...\n", depotId)
 		fmt.Scanln()
 		orderBook, err := comm.GetOrderBook(depotId)
@@ -265,6 +266,52 @@ func main() {
 		}
 		for _, entry := range orderBook {
 			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
+		}
+	}
+	if deleteOrder {
+		//Load depots
+		fmt.Println("Press Enter to fetching depots...")
+		fmt.Scanln()
+		depots, err := comm.GetDepots()
+		if err != nil {
+			log.Println("Error fetching depots:", err)
+			return
+		}
+
+		for _, depot := range depots {
+			fmt.Printf("Depot ID: %s, Depot type: %s\n", depot.DepotId, depot.DepotType)
+		}
+
+		var depotId = depots[0].DepotId
+
+		// Get order book entries
+		fmt.Printf("Press Enter to fetching order book for depot ID: %s...\n", depotId)
+		fmt.Scanln()
+		orderBook, err := comm.GetOrderBook(depotId)
+		if err != nil {
+			log.Println("Error fetching order book:", err)
+			return
+		}
+		for _, entry := range orderBook {
+			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
+		}
+
+		// select the order in the order book to delete
+
+		if len(orderBook) > 0 {
+			// Delete the first order in the order book
+
+			fmt.Printf("Press Enter to delete order with ID: %s...\n", orderBook[0].OrderId)
+			fmt.Scanln()
+
+			_, err = comm.DeleteOrderValidation(depotId, orderBook[0].OrderId)
+			if err != nil {
+				log.Println("Error deleting order:", err)
+				return
+			}
+			fmt.Printf("Order with ID: %s deleted successfully.\n", orderBook[0].OrderId)
+		} else {
+			fmt.Println("No orders found in the order book to delete.")
 		}
 	}
 

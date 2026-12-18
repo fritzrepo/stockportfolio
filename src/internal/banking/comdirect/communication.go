@@ -407,6 +407,44 @@ func (c *Communication) GetOrderBook(depotId string) ([]OrderBookEntry, error) {
 	return orderBookResponse.Values, nil
 }
 
+func (c *Communication) DeleteOrderValidation(depotId string, orderId string) (string, error) {
+	// Body ist leer.
+	reqHdr := getReadHeaders(c)
+
+	ctx, cancel := context.WithTimeout(c.sessionCtx, 5*time.Second)
+	defer cancel()
+
+	ctx = WithHeaders(ctx, reqHdr)
+	fullURL := c.config.URL + c.config.OrderURL + "/" + orderId + "/validation"
+
+	response, err := c.client.PostJSON(ctx, fullURL, nil, nil)
+	if err != nil {
+		return "", err
+	}
+
+	if response.StatusCode != 201 {
+		return "", fmt.Errorf("failed to validate order , status code: %d", response.StatusCode)
+	}
+
+	//x-once-authentication-info Header auswerten
+	authInfoHeader := response.Header.Get("x-once-authentication-info")
+	if authInfoHeader == "" {
+		return "", fmt.Errorf("missing x-once-authentication-info header in response")
+	}
+	// Lese der Header aus, um die Challenge-ID zu erhalten, die für die Orderaufgabe benötigt wird.
+	var onceAuthInfo OnceAuthenticationInfoHeader
+	err = json.Unmarshal([]byte(authInfoHeader), &onceAuthInfo)
+	if err != nil {
+		return "", fmt.Errorf("failed to unmarshal x-once-authentication-info header: %v", err)
+	}
+
+	if onceAuthInfo.Id == "" {
+		return "", fmt.Errorf("invalid once authentication info received, missing challenge ID")
+	}
+
+	return onceAuthInfo.Id, nil
+}
+
 // RefreshTokenPeriodically starts a timer that periodically refreshes the access token
 func (c *Communication) RefreshTokenPeriodically(interval time.Duration) error {
 	return c.startTimer(interval, func() {

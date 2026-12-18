@@ -92,5 +92,3 @@ Fehlermeldungen sind im Header-Feld „x-http-response-info“ untergebracht.
 | Geldautomat | ATM Withdrawal |
 | Geldanlage | Savings |
 | Dauerauftrag | Standing Order |
-
-

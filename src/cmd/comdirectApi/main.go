@@ -274,6 +274,7 @@ func main() {
 
 		for _, entry := range orderBook {
 			fmt.Printf("Order ID: %s, Instrument WKN: %s, Side: %s\n", entry.OrderId, entry.InstrumentId, entry.Side)
+			fmt.Printf("Order state: %s\n", entry.OrderStatus)
 		}
 	}
 
@@ -323,8 +324,18 @@ func main() {
 				log.Println("Error deleting order:", err)
 				return
 			}
+
 			fmt.Printf("Order with ID: %s validated successfully.\n", orderId)
 			fmt.Printf("Challenge ID: %s\n", ChallengeId)
+
+			fmt.Printf("Press Enter to delete the order...")
+			fmt.Scanln()
+			err = comm.DeleteOrder(ChallengeId, orderId)
+			if err != nil {
+				log.Println("Error deleting order:", err)
+				return
+			}
+			fmt.Printf("Order with ID: %s deleted successfully.\n", orderId)
 
 		} else {
 			fmt.Println("No orders found in the order book to delete.")

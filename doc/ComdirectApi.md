@@ -63,6 +63,7 @@ Fehlermeldungen sind im Header-Feld „x-http-response-info“ untergebracht.
  - Order im Orderbuch überprüfen => Abruf Orders => 7.1.2
 
 #### Order ändern
+=> noch nicht umgesetzt.
  - Validierung Orderänderung durchführen 7.1.9
  - Order ändern => 7.1.11
  - Änderung kontrollieren => Abruf Orders => 7.1.2

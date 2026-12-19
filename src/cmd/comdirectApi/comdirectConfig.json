@@ -1,0 +1,14 @@
+{
+    "_url": "http://172.17.0.1:3000/todos",
+    "url": "https://api.comdirect.de/api",
+    "oauthUrl": "https://api.comdirect.de/oauth/token",
+    "userAccountsUrl": "/banking/clients/user/v2/accounts/balances",
+    "accountBalanceUrl": "/banking/v2/accounts/{{accountUUID}}/balances",
+    "accountTransactionsUrl": "/banking/v1/accounts/{{accountUUID}}/transactions",
+    "depotsUrl": "/brokerage/clients/user/v3/depots",
+    "depotPositionsUrl": "/brokerage/v3/depots/{{depotUUID}}/positions",
+    "depotTransactionsUrl": "/brokerage/v3/depots/{{depotUUID}}/transactions",
+    "instrumentsUrl": "/brokerage/v1/instruments",
+    "orderUrl": "/brokerage/v3/orders",
+    "orderBookUrl": "/brokerage/depots/{{depotUUID}}/v3/orders"
+}

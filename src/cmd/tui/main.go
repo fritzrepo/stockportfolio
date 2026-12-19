@@ -1,37 +1,47 @@
 package main
 
 import (
-	"github.com/rivo/tview"
+	"fmt"
+	"os"
+
+	"github.com/fritzrepo/stockportfolio/cmd/tui/view"
+	"github.com/fritzrepo/stockportfolio/internal/config"
+	"github.com/fritzrepo/stockportfolio/internal/portfolio"
+	"github.com/fritzrepo/stockportfolio/internal/storage"
 )
 
 func main() {
-	newPrimitive := func(text string) tview.Primitive {
-		return tview.NewTextView().
-			SetTextAlign(tview.AlignCenter).
-			SetText(text)
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		fmt.Println("\nPress Enter to exit...")
+		fmt.Scanln()
+		os.Exit(1)
 	}
-	menu := newPrimitive("Menu")
-	main := newPrimitive("Main content")
-	sideBar := newPrimitive("Side Bar")
+}
 
-	grid := tview.NewGrid().
-		SetRows(3, 0, 3).
-		SetColumns(30, 0, 30).
-		SetBorders(true).
-		AddItem(newPrimitive("Header"), 0, 0, 1, 3, 0, 0, false).
-		AddItem(newPrimitive("Footer"), 2, 0, 1, 3, 0, 0, false)
+func run() error {
 
-	// Layout for screens narrower than 100 cells (menu and side bar are hidden).
-	grid.AddItem(menu, 0, 0, 0, 0, 0, 0, false).
-		AddItem(main, 1, 0, 1, 3, 0, 0, false).
-		AddItem(sideBar, 0, 0, 0, 0, 0, 0, false)
-
-	// Layout for screens wider than 100 cells.
-	grid.AddItem(menu, 1, 0, 1, 1, 0, 100, false).
-		AddItem(main, 1, 1, 1, 1, 0, 100, false).
-		AddItem(sideBar, 1, 2, 1, 1, 0, 100, false)
-
-	if err := tview.NewApplication().SetRoot(grid, true).SetFocus(grid).Run(); err != nil {
-		panic(err)
+	appConfig, err := config.LoadConfigFromJSON("./appConfig.json")
+	if err != nil {
+		return err
 	}
+
+	_, err = os.Stat(appConfig.DatabaseFilePath)
+	dbNotExists := os.IsNotExist(err)
+	if dbNotExists {
+		return fmt.Errorf("database not exists: %s", appConfig.DatabaseFilePath)
+	}
+
+	store := storage.GetFileDatabase(appConfig.DatabaseFilePath)
+	depot := portfolio.GetDepot(store)
+
+	err = depot.CalculateSecuritiesAccountBalance()
+	if err != nil {
+		return err
+	} else {
+		fmt.Println("Depot successful initialized.")
+	}
+
+	var app = view.GetView(depot)
+	return app.Run()
 }
